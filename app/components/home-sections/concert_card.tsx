@@ -30,9 +30,9 @@ export default function ConcertCard({
   return (
     <>
       <div className="max-w-3xl">
-        <h1 className="text-4xl font-light leading-tight sm:text-5xl lg:text-7xl">
+        <h2 className="text-4xl font-light leading-tight sm:text-5xl lg:text-7xl">
           {concert_name}
-        </h1>
+        </h2>
 
         <p className="mt-4 max-w-2xl text-lg text-white/85 sm:text-xl">
           {concert_info}

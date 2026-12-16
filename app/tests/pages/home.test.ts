@@ -9,7 +9,11 @@ test("landing page loads with brand hero", async ({ page }) => {
   await page.goto("/home", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveTitle(/Elikuren/i);
   await expect(page.locator("#landing")).toBeVisible();
-  await expect(page.getByText("Kammerchor Elikuren").first()).toBeVisible();
+  await expect(
+    page
+      .locator("#landing")
+      .getByRole("heading", { name: "Kammerchor Elikuren", level: 1 }),
+  ).toBeVisible();
 });
 
 test("home sections are present", async ({ page }) => {
@@ -29,6 +33,9 @@ test("ensemble cards link to ensemble pages", async ({ page }) => {
 
 test("footer legal links work", async ({ page }) => {
   await page.goto("/home", { waitUntil: "domcontentloaded" });
-  await page.locator("#footer").getByRole("link", { name: "Impressum" }).click();
+  await page
+    .locator("#footer")
+    .getByRole("link", { name: "Impressum" })
+    .click();
   await expect(page).toHaveURL(/\/impressum/);
 });
