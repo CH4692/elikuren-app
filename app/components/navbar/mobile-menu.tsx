@@ -11,7 +11,7 @@ export const inter = Inter({
 export default function NavbarMobile({ items }: { items: PublicNavItem[] }) {
   return (
     <header
-      className={`${inter.variable} fixed top-0 left-0 z-50 flex w-full items-center justify-between border-b border-second-background/40 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-md lg:hidden`}
+      className={`${inter.variable} fixed top-0 left-0 z-50 flex w-full items-center justify-between border-b border-second-background/40 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] bg-background/95 backdrop-blur-md lg:hidden`}
     >
       <NavbarMobileContent items={items} />
     </header>

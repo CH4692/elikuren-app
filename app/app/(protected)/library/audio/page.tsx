@@ -6,8 +6,8 @@ export default function LibraryAudioPage() {
   return (
     <MemberShell>
       <MemberPageIntro
-        title="Audio"
-        description="Übedateien und Mitschnitte durchsuchen."
+        title="Stimme üben"
+        description="Wähle deine Stimme und tippe auf „Abspielen“."
       />
       <LibraryAudio />
     </MemberShell>

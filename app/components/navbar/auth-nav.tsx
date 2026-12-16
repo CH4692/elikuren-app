@@ -13,11 +13,6 @@ type AuthNavProps = {
   onNavigate?: () => void;
 };
 
-/**
- * Hierarchy (navbar CTA best practice):
- * - One primary: „Mitglied werden“ (solid brand gold)
- * - One secondary: „Login“ (ghost on dark header — never white fill)
- */
 export function AuthNav({ variant = "desktop", onNavigate }: AuthNavProps) {
   const { data: session, status } = useSession();
 
@@ -31,17 +26,27 @@ export function AuthNav({ variant = "desktop", onNavigate }: AuthNavProps) {
 
   if (session?.user?.id) {
     return (
-      <UserMenu
-        user={{
-          name: session.user.name,
-          email: session.user.email,
-          firstname: session.user.firstname,
-          lastname: session.user.lastname,
-        }}
-        showAdmin={hasAdminAreaAccess(session.user.role)}
-        variant={variant}
-        onNavigate={onNavigate}
-      />
+      <>
+        {variant === "desktop" && (
+          <Link
+            href="/dashboard"
+            className="rounded-lg bg-primary px-4 py-3 font-semibold text-[#1f1f23]"
+          >
+            Mein Chor
+          </Link>
+        )}
+        <UserMenu
+          user={{
+            name: session.user.name,
+            email: session.user.email,
+            firstname: session.user.firstname,
+            lastname: session.user.lastname,
+          }}
+          showAdmin={hasAdminAreaAccess(session.user.role)}
+          variant={variant}
+          onNavigate={onNavigate}
+        />
+      </>
     );
   }
 
@@ -53,7 +58,7 @@ export function AuthNav({ variant = "desktop", onNavigate }: AuthNavProps) {
           onNavigate={onNavigate}
           className="flex items-center rounded-lg border border-primary/45 bg-transparent p-3 text-lg text-foreground transition-colors hover:border-primary hover:bg-primary/10"
         >
-          Mitglieder Login
+          Als Mitglied anmelden
         </Link>
         <Link
           href="/auth/sign-up"
@@ -72,11 +77,16 @@ export function AuthNav({ variant = "desktop", onNavigate }: AuthNavProps) {
         size="xl"
         variant="ghost"
         asChild
-        className="border border-primary/45 bg-transparent text-[#F4F1EB] hover:border-primary hover:bg-primary/12 hover:text-[#F4F1EB]"
+        className="min-h-11 bg-primary text-[#1f1f23] hover:bg-primary/90"
       >
-        <Link href="/auth/sign-in">Login</Link>
+        <Link href="/auth/sign-in">Anmelden</Link>
       </Button>
-      <Button size="xl" asChild className="text-[#1F1F23]">
+      <Button
+        size="xl"
+        asChild
+        variant="ghost"
+        className="min-h-11 border-primary/60 text-[#F4F1EB] hover:text-white"
+      >
         <Link href="/auth/sign-up">Mitglied werden</Link>
       </Button>
     </div>

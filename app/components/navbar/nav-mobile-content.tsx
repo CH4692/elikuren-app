@@ -44,6 +44,12 @@ export default function NavbarMobileContent({
     <>
       <Logo setOpen={setOpen} compact />
       <div className="flex items-center gap-2">
+        <Link
+          href="/dashboard"
+          className="inline-flex min-h-11 items-center rounded-xl bg-primary px-3 font-semibold text-[#1f1f23]"
+        >
+          Mitglieder
+        </Link>
         <Sheet open={open} onOpenChange={setOpen}>
           <button
             type="button"

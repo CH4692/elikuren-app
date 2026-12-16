@@ -3,10 +3,10 @@ import { test, expect } from "@playwright/test";
 test("sign-in page is magic-link first", async ({ page }) => {
   await page.goto("/auth/sign-in", { waitUntil: "domcontentloaded" });
   await expect(
-    page.getByRole("heading", { name: "Mitglieder Login" }),
+    page.getByRole("heading", { name: "Als Mitglied anmelden" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Login-Link senden" }),
+    page.getByRole("button", { name: "Anmeldelink senden" }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Mitgliedschaft beantragen" }),
@@ -18,10 +18,10 @@ test("sign-up is membership request form", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Mitglied werden" }),
   ).toBeVisible();
+  await expect(page.getByText(/Vorstand schaltet dich frei/i)).toBeVisible();
   await expect(
-    page.getByText(/Vorstand schaltet dich frei/i),
+    page.getByRole("button", { name: "Anfrage absenden" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Anfrage absenden" })).toBeVisible();
 });
 
 test("verify request page", async ({ page }) => {

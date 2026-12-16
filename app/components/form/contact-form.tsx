@@ -10,6 +10,7 @@ export default function ContactForm({
 }: {
   children: React.ReactNode;
 }) {
+  const [failed, setFailed] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSending, setIsSending] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -63,11 +64,13 @@ export default function ContactForm({
     if (!data.subject) newErrors.subject = "Bitte Betreff eingeben.";
     if (!data.message) newErrors.message = "Bitte Nachricht eingeben.";
 
+    setFailed(false);
     setErrors(newErrors);
     setEmailSuggestion(emailCheck.ok ? emailCheck.suggestion : null);
     setSuccessMessage("");
 
     if (Object.keys(newErrors).length > 0) {
+      form.querySelector<HTMLElement>("#" + Object.keys(newErrors)[0])?.focus();
       return;
     }
 
@@ -83,6 +86,7 @@ export default function ContactForm({
       });
 
       if (!res.ok) {
+        setFailed(true);
         setSuccessMessage("");
         return;
       }
@@ -95,23 +99,45 @@ export default function ContactForm({
       toast.success("Erfolgreich gesendet", {
         position: "top-center",
       });
+    } catch {
+      setFailed(true);
     } finally {
       setIsSending(false);
     }
   };
   return (
-    <form className="mt-8 space-y-5" noValidate onSubmit={handleSubmit}>
+    <form
+      className="mt-8 space-y-5 [&_input]:scroll-mt-32 [&_textarea]:scroll-mt-32"
+      onChange={() => {
+        setFailed(false);
+        setSuccessMessage("");
+      }}
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <ContactFormContext.Provider
         value={{
           errors,
           isSending,
           successMessage,
           email,
-          setEmail: updateEmail,
+          setEmail: (value) => {
+            setEmail(value);
+            setEmailSuggestion(null);
+            setErrors((previous) => ({ ...previous, email: "" }));
+          },
+          validateEmail: updateEmail,
           emailSuggestion,
         }}
       >
         {children}
+        {failed && (
+          <p role="alert">
+            Deine Nachricht konnte nicht gesendet werden. Deine Eingaben sind
+            noch da. Bitte versuche es erneut.
+          </p>
+        )}
+        {successMessage && <p role="status">{successMessage}</p>}
       </ContactFormContext.Provider>
     </form>
   );

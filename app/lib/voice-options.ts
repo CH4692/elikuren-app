@@ -58,3 +58,10 @@ export const AUDIO_TYPE_OPTIONS = [
   { value: "CONCERT_RECORDING", label: "Konzert" },
   { value: "OTHER", label: "Sonstige" },
 ] as const;
+
+// New recordings store the part in audioType. Older imports used voiceGroup.
+export function recordingPart(audioType: string, voiceGroup: string | null) {
+  const parts = ["SOPRANO", "ALTO", "MEZZO", "TENOR", "BASS"];
+  if (parts.includes(audioType)) return audioType;
+  return voiceGroup && parts.includes(voiceGroup) ? voiceGroup : null;
+}

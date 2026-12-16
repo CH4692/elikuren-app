@@ -14,7 +14,6 @@ export default async function DashboardPage() {
     where: { id: session.user.id },
     select: {
       firstname: true,
-      voice: true,
       role: true,
       isActive: true,
     },
@@ -27,7 +26,6 @@ export default async function DashboardPage() {
     <MemberShell>
       <MemberDashboard
         firstname={user.firstname}
-        voice={user.voice}
         activeConcert={activeConcert}
       />
     </MemberShell>

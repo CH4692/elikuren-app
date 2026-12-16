@@ -9,19 +9,27 @@ test.describe("Dashboard", () => {
     await loginAsMember(page);
     await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: /Hallo/i })).toBeVisible();
-    await expect(
-      page.getByText(/Aktuelles Konzertprogramm, Notenkatalog und Übedateien/),
-    ).toBeVisible();
+    await expect(page.getByText(/Was möchtest du heute machen/)).toBeVisible();
     const hub = page.locator("main");
-    await expect(hub.getByRole("link", { name: /Noten/i }).first()).toBeVisible();
-    await expect(hub.getByRole("link", { name: /Audio/i }).first()).toBeVisible();
-    await expect(hub.getByRole("link", { name: /Profil/i }).first()).toBeVisible();
-    await expect(hub.getByRole("link", { name: /Verwaltung/i })).toHaveCount(0);
-    await expect(hub.getByRole("link", { name: /Mitteilungen/i })).toHaveCount(0);
-    await expect(hub.getByRole("link", { name: /Termine/i })).toHaveCount(0);
-    await expect(hub.getByRole("heading", { name: "Schnellzugriff" })).toBeVisible();
     await expect(
-      hub.getByRole("heading", { name: "Aktuelles Konzert" }),
+      hub.getByRole("link", { name: /Noten/i }).first(),
+    ).toBeVisible();
+    await expect(
+      hub.getByRole("link", { name: /Stimme üben/i }).first(),
+    ).toBeVisible();
+    await expect(
+      hub.getByRole("link", { name: /Profil/i }).first(),
+    ).toBeVisible();
+    await expect(hub.getByRole("link", { name: /Verwaltung/i })).toHaveCount(0);
+    await expect(hub.getByRole("link", { name: /Mitteilungen/i })).toHaveCount(
+      0,
+    );
+    await expect(hub.getByRole("link", { name: /Termine/i })).toHaveCount(0);
+    await expect(
+      hub.getByRole("navigation", { name: "Noten und Übungen" }),
+    ).toBeVisible();
+    await expect(
+      hub.getByRole("link", { name: "Probenzeit und Ort" }),
     ).toBeVisible();
     await expect(
       hub.getByRole("heading", { name: "Neu in der Bibliothek" }),
@@ -36,7 +44,7 @@ test.describe("Dashboard", () => {
     await expect(page).toHaveURL(/\/dashboard/);
     await expect(page.getByRole("heading", { name: /Hallo/i })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Schnellzugriff" }),
+      page.getByRole("navigation", { name: "Noten und Übungen" }),
     ).toBeVisible();
   });
 });

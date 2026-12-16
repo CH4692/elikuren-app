@@ -37,7 +37,9 @@ export default async function LandingPage() {
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center text-white">
         <Image src="/Logo.svg" alt="" width={180} height={180} priority />
-        <p className="text-4xl text-primary lg:text-6xl">{landing.title}</p>
+        <h1 className="text-center text-4xl text-primary lg:text-6xl">
+          {landing.title}
+        </h1>
         <p className="text-xl text-second-background lg:text-4xl">
           {landing.tagline}
         </p>

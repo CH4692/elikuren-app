@@ -9,6 +9,7 @@ type ContactFormContextType = {
   isSending: boolean;
   successMessage: string;
   email: string;
+  validateEmail: (value: string) => void;
   setEmail: (value: string) => void;
   emailSuggestion: string | null;
 };

@@ -7,9 +7,9 @@ test.describe("Mitglieder-Bibliothek", () => {
     await loginAsMember(page);
 
     await page.goto("/library/scores", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "Noten" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Noten", level: 1 })).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Aktuelles Konzert" }),
+      page.getByRole("button", { name: "Aktuelles Konzert" }),
     ).toBeVisible();
     await expect(page.getByLabel("Besetzung")).toBeVisible();
     await expect(
@@ -18,7 +18,7 @@ test.describe("Mitglieder-Bibliothek", () => {
 
     await page.goto("/library/audio", { waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("heading", { name: "Audio", exact: true }),
+      page.getByRole("heading", { name: "Stimme üben", exact: true }),
     ).toBeVisible();
   });
 

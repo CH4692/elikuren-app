@@ -31,14 +31,18 @@ export default function Logo({
         <div className="flex flex-col">
           <div
             className={`font-bold ${roboto.className} text-primary ${
-              compact ? "text-base leading-tight" : "text-2xl"
+              compact
+                ? "max-[360px]:hidden text-base leading-tight"
+                : "text-2xl"
             }`}
           >
             Kammerchor
           </div>
           <div
             className={`font-bold ${roboto.className} text-primary ${
-              compact ? "text-base leading-tight" : "text-2xl"
+              compact
+                ? "max-[360px]:hidden text-base leading-tight"
+                : "text-2xl"
             }`}
           >
             Elikuren

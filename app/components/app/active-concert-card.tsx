@@ -1,6 +1,5 @@
 import { Calendar, MapPin, Music2 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export type ActiveConcertSummary = {
@@ -97,25 +96,19 @@ export function ActiveConcertCard({
               date={concert.date}
               location={concert.location}
             />
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <Badge variant="success">Aktiv</Badge>
-              {concert.year ? (
-                <Badge
-                  variant="default"
-                  className="rounded-md px-2.5 py-1 text-sm font-semibold tabular-nums"
-                >
-                  {concert.year}
-                </Badge>
-              ) : null}
-            </div>
-            <p className="max-w-xl text-sm text-[#5c574e]">{description}</p>
+            {!concert.date && concert.year && <p>{concert.year}</p>}
+            {description && (
+              <p className="max-w-xl text-base text-[#5c574e]">{description}</p>
+            )}
           </div>
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-[#d9d2c4] bg-[#f7f4ee] px-4 py-4 sm:px-5">
           <div className="min-w-0 space-y-1">
             <p className="font-medium text-[#1f1f23]">{emptyTitle}</p>
-            <p className="max-w-xl text-sm text-[#5c574e]">{emptyDescription}</p>
+            <p className="max-w-xl text-sm text-[#5c574e]">
+              {emptyDescription}
+            </p>
           </div>
         </div>
       )}

@@ -56,7 +56,9 @@ export function AuthEmailForm({
       <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">
         {title}
       </h1>
-      <p className="mt-1.5 text-sm leading-snug text-[#F4F1EB]/75">{subtitle}</p>
+      <p className="mt-3 text-base leading-relaxed text-[#F4F1EB]/75">
+        {subtitle}
+      </p>
 
       <form
         method="post"
@@ -96,13 +98,18 @@ export function AuthEmailForm({
             onChange={(event) => {
               const value = event.target.value;
               setEmail(value);
-              refreshEmailHints(value);
+              setError(null);
+              setSuggestion(null);
             }}
             onBlur={() => refreshEmailHints(email)}
-            className="h-9 rounded-lg border border-[#C8A24D]/50 bg-[#121216] px-3 py-2 text-sm text-[#F4F1EB] outline-none ring-[#C8A24D] focus:ring-2"
+            className="h-12 min-w-0 rounded-lg border border-[#C8A24D]/50 bg-[#121216] px-3 py-2 text-base text-[#F4F1EB] outline-none ring-[#C8A24D] focus:ring-2"
           />
         </label>
-        {error ? <p className="text-sm text-red-300">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-base text-red-300">
+            {error}
+          </p>
+        ) : null}
         <EmailTypoHint
           suggestion={suggestion}
           onApply={(next) => {
@@ -113,11 +120,11 @@ export function AuthEmailForm({
         <Button
           type="submit"
           disabled={!hydrated || pending}
-          className="bg-[#C8A24D] text-[#1F1F23] hover:bg-[#d4b35e]"
+          className="h-12 text-base bg-[#C8A24D] text-[#1F1F23] hover:bg-[#d4b35e]"
         >
           {pending ? "Wird gesendet…" : submitLabel}
         </Button>
-        <p className="text-xs text-[#F4F1EB]/60">
+        <p className="mt-2 text-base text-[#F4F1EB]/85">
           Noch kein Zugang?{" "}
           <a
             href="/auth/sign-up"
@@ -165,7 +172,7 @@ export function AuthEmailForm({
                 name="email"
                 autoComplete="username"
                 placeholder="name@example.com"
-                className="h-9 rounded-lg border border-[#C8A24D]/50 bg-[#121216] px-3 py-2 text-sm text-[#F4F1EB] outline-none ring-[#C8A24D] focus:ring-2"
+                className="h-12 min-w-0 rounded-lg border border-[#C8A24D]/50 bg-[#121216] px-3 py-2 text-base text-[#F4F1EB] outline-none ring-[#C8A24D] focus:ring-2"
               />
             </label>
             <label className="flex flex-col gap-2 text-sm">
@@ -175,7 +182,7 @@ export function AuthEmailForm({
                 type="password"
                 name="password"
                 autoComplete="current-password"
-                className="h-9 rounded-lg border border-[#C8A24D]/50 bg-[#121216] px-3 py-2 text-sm text-[#F4F1EB] outline-none ring-[#C8A24D] focus:ring-2"
+                className="h-12 min-w-0 rounded-lg border border-[#C8A24D]/50 bg-[#121216] px-3 py-2 text-base text-[#F4F1EB] outline-none ring-[#C8A24D] focus:ring-2"
               />
             </label>
             <Button

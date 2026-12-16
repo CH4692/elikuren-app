@@ -23,6 +23,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: SITE_DEFAULT_TITLE,
+  icons: { apple: "/apple-icon.png" },
   description: SITE_DEFAULT_DESCRIPTION,
 };
 
