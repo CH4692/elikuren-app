@@ -7,7 +7,7 @@ test.describe("desktop navigation", () => {
     await page.goto("/home", { waitUntil: "domcontentloaded" });
     const banner = page.getByRole("banner").first();
     await expect(banner).toBeVisible();
-    await expect(banner.getByRole("link", { name: "Login" })).toBeVisible();
+    await expect(banner.getByRole("link", { name: "Anmelden" })).toBeVisible();
     await expect(
       banner.getByRole("link", { name: "Mitglied werden" }),
     ).toBeVisible();
@@ -40,14 +40,14 @@ test.describe("desktop navigation", () => {
     await expect(
       banner.getByRole("button", { name: "Benutzermenü" }),
     ).toBeVisible({ timeout: 10_000 });
-    await expect(banner.getByRole("link", { name: "Login" })).toHaveCount(0);
+    await expect(banner.getByRole("link", { name: "Anmelden" })).toHaveCount(0);
     await expect(
       banner.getByRole("link", { name: "Mitglied werden" }),
     ).toHaveCount(0);
 
     await banner.getByRole("button", { name: "Benutzermenü" }).click();
     await expect(
-      page.getByRole("menuitem", { name: "Mitglieder-Dashboard" }),
+      page.getByRole("menuitem", { name: "Mein Chor" }),
     ).toBeVisible();
     await expect(
       page.getByRole("menuitem", { name: "Admin-Dashboard" }),
@@ -80,7 +80,7 @@ test.describe("desktop navigation", () => {
       page.getByRole("menuitem", { name: "Admin-Dashboard" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("menuitem", { name: "Mitglieder-Dashboard" }),
+      page.getByRole("menuitem", { name: "Mein Chor" }),
     ).toBeVisible();
   });
 });
