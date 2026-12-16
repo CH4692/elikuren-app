@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -9,13 +9,28 @@ type PdfPreviewProps = {
   fileId: string;
   title: string;
   open: boolean;
+  controls?: ReactNode;
   onClose: () => void;
 };
 
 const toolbarBtnClass =
-  "text-[#f4f1eb] hover:bg-white/10 hover:text-white";
+  "min-h-11 min-w-11 text-base text-[#f4f1eb] hover:bg-white/10 hover:text-white";
 
-export function PdfPreview({ fileId, title, open, onClose }: PdfPreviewProps) {
+export function PdfPreview({
+  fileId,
+  title,
+  open,
+  onClose,
+  controls,
+}: PdfPreviewProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [downloadError, setDownloadError] = useState(false);
+  useEffect(() => {
+    const element = dialog.current;
+    if (!open || !element) return;
+    element.showModal();
+    return () => element.close();
+  }, [open]);
   const [url, setUrl] = useState<string | null>(null);
   const [expiresIn, setExpiresIn] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +43,9 @@ export function PdfPreview({ fileId, title, open, onClose }: PdfPreviewProps) {
     try {
       const res = await fetch(`/api/files/${fileId}/url?disposition=inline`);
       if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { detail?: string };
+        const body = (await res.json().catch(() => ({}))) as {
+          detail?: string;
+        };
         throw new Error(body.detail ?? "Vorschau nicht verfügbar");
       }
       const data = (await res.json()) as {
@@ -46,14 +63,17 @@ export function PdfPreview({ fileId, title, open, onClose }: PdfPreviewProps) {
   }
 
   async function downloadPdf() {
+    setDownloadError(false);
     setDownloading(true);
     try {
       const res = await fetch(
         `/api/files/${fileId}/url?disposition=attachment`,
       );
-      if (!res.ok) return;
+      if (!res.ok) throw new Error();
       const data = (await res.json()) as { url: string };
-      window.open(data.url, "_blank", "noopener,noreferrer");
+      window.location.assign(data.url);
+    } catch {
+      setDownloadError(true);
     } finally {
       setDownloading(false);
     }
@@ -78,35 +98,46 @@ export function PdfPreview({ fileId, title, open, onClose }: PdfPreviewProps) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#1f1f23] text-[#f4f1eb]">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+    <dialog
+      ref={dialog}
+      onCancel={onClose}
+      aria-label={title}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col bg-[#1f1f23] p-0 text-[#f4f1eb] open:flex"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
         <h2 className="min-w-0 truncate text-base font-semibold">{title}</h2>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {controls}
           {url ? (
             <Button
               type="button"
-              size="sm"
+              size="xl"
               variant="ghost"
               className={toolbarBtnClass}
               disabled={downloading}
               onClick={() => void downloadPdf()}
             >
               <Download />
-              Herunterladen
+              {downloading ? "Lädt …" : "Herunterladen"}
             </Button>
           ) : null}
           <Button
             type="button"
-            size="icon-sm"
+            size="xl"
             variant="ghost"
             className={toolbarBtnClass}
             onClick={onClose}
             aria-label="Schließen"
           >
-            <X />
+            <X /> Schließen
           </Button>
         </div>
       </div>
+      {downloadError && (
+        <p role="alert" className="px-4">
+          Herunterladen fehlgeschlagen. Bitte versuche es erneut.
+        </p>
+      )}
       <div className="min-h-0 flex-1 overflow-hidden bg-[#0f0f11] p-3">
         <div className="h-full overflow-hidden rounded-xl bg-white shadow-lg">
           {loading ? (
@@ -117,10 +148,14 @@ export function PdfPreview({ fileId, title, open, onClose }: PdfPreviewProps) {
               <Button onClick={() => void loadUrl()}>Erneut versuchen</Button>
             </div>
           ) : url ? (
-            <iframe title={title} src={url} className="h-full w-full border-0" />
+            <iframe
+              title={title}
+              src={url}
+              className="h-full w-full border-0"
+            />
           ) : null}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

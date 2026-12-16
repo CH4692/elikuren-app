@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { checkEmailAddress } from "@/lib/email-address";
 
 const fieldClass =
-  "h-9 rounded-lg border-[#C8A24D]/35 bg-[#121216] text-sm text-[#F4F1EB] placeholder:text-[#F4F1EB]/40";
+  "h-12 min-w-0 rounded-lg border-[#C8A24D]/35 bg-[#121216] text-base text-[#F4F1EB] placeholder:text-[#F4F1EB]/40";
 
 export function MembershipRequestForm() {
   const [isSending, setIsSending] = useState(false);
@@ -42,13 +42,13 @@ export function MembershipRequestForm() {
         <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">
           Anfrage eingegangen
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#F4F1EB]/75">
+        <p className="mt-2 text-base leading-relaxed text-[#F4F1EB]/75">
           Vielen Dank! Der Vorstand prüft deine Anfrage. Nach der Freigabe
-          erhältst du einen Magic Link per E-Mail.
+          bekommst du eine E-Mail. Darin steht, wie du dich anmelden kannst.
         </p>
         <Link
           href="/home"
-          className="mt-5 inline-block text-sm text-[#C8A24D] underline-offset-4 hover:underline"
+          className="mt-5 inline-block text-base text-[#C8A24D] underline-offset-4 hover:underline"
         >
           Zur Startseite
         </Link>
@@ -62,8 +62,8 @@ export function MembershipRequestForm() {
         <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">
           Mitglied werden
         </h1>
-        <p className="mt-1.5 text-sm leading-snug text-[#F4F1EB]/75">
-          Der Vorstand schaltet dich frei — danach reicht der Magic-Link-Login.
+        <p className="mt-1.5 text-base leading-snug text-[#F4F1EB]/75">
+          Der Vorstand schaltet dich frei und informiert dich per E-Mail.
         </p>
       </header>
 
@@ -111,7 +111,7 @@ export function MembershipRequestForm() {
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <Label htmlFor="firstname" className="text-xs text-[#F4F1EB]/85">
+            <Label htmlFor="firstname" className="text-base text-[#F4F1EB]/85">
               Vorname
             </Label>
             <Input
@@ -123,7 +123,7 @@ export function MembershipRequestForm() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="lastname" className="text-xs text-[#F4F1EB]/85">
+            <Label htmlFor="lastname" className="text-base text-[#F4F1EB]/85">
               Nachname
             </Label>
             <Input
@@ -136,9 +136,9 @@ export function MembershipRequestForm() {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1">
           <div className="space-y-1 sm:col-span-1">
-            <Label htmlFor="email" className="text-xs text-[#F4F1EB]/85">
+            <Label htmlFor="email" className="text-base text-[#F4F1EB]/85">
               E-Mail
             </Label>
             <Input
@@ -148,59 +148,68 @@ export function MembershipRequestForm() {
               required
               autoComplete="email"
               value={email}
-              onChange={(event) => updateEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setError(null);
+                setEmailSuggestion(null);
+              }}
+              onBlur={() => updateEmail(email)}
               className={fieldClass}
             />
-            <EmailTypoHint
-              suggestion={emailSuggestion}
-              onApply={updateEmail}
-            />
+            <EmailTypoHint suggestion={emailSuggestion} onApply={updateEmail} />
           </div>
+        </div>
+        <details>
+          <summary className="cursor-pointer py-3 font-medium text-primary">
+            Stimmlage und Nachricht ergänzen (optional)
+          </summary>
           <div className="space-y-1">
-            <Label htmlFor="voice" className="text-xs text-[#F4F1EB]/85">
+            <Label htmlFor="voice" className="text-base text-[#F4F1EB]/85">
               Stimmlage{" "}
               <span className="font-normal text-[#F4F1EB]/45">(optional)</span>
             </Label>
             <Input
               id="voice"
               name="voice"
-              placeholder="Sopran, Alt, Tenor, Bass, musical team, …"
+              placeholder="z. B. Alt"
               className={fieldClass}
             />
           </div>
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor="message" className="text-xs text-[#F4F1EB]/85">
-            Nachricht{" "}
-            <span className="font-normal text-[#F4F1EB]/45">(optional)</span>
-          </Label>
-          <Textarea
-            id="message"
-            name="message"
-            rows={2}
-            placeholder="Kurz zu dir und deiner Chorerfahrung"
-            className="min-h-[4.5rem] resize-none rounded-lg border-[#C8A24D]/35 bg-[#121216] text-sm text-[#F4F1EB] placeholder:text-[#F4F1EB]/40"
-          />
-        </div>
-
-        {error ? <p className="text-sm text-red-300">{error}</p> : null}
+          <div className="mt-3 space-y-1">
+            <Label htmlFor="message" className="text-base text-[#F4F1EB]/85">
+              Nachricht{" "}
+              <span className="font-normal text-[#F4F1EB]/45">(optional)</span>
+            </Label>
+            <Textarea
+              id="message"
+              name="message"
+              rows={2}
+              placeholder="Kurz zu dir und deiner Chorerfahrung"
+              className="min-h-[4.5rem] resize-none rounded-lg border-[#C8A24D]/35 bg-[#121216] text-base text-[#F4F1EB] placeholder:text-[#F4F1EB]/40"
+            />
+          </div>
+        </details>
+        {error ? (
+          <p role="alert" className="text-base text-red-300">
+            {error}
+          </p>
+        ) : null}
 
         <div className="mt-1 flex flex-col gap-2">
           <Button
             type="submit"
             disabled={isSending}
-            className="h-10 bg-[#C8A24D] text-[#1F1F23] hover:bg-[#d4b35e]"
+            className="h-12 text-base bg-[#C8A24D] text-[#1F1F23] hover:bg-[#d4b35e]"
           >
             {isSending ? "Wird gesendet…" : "Anfrage absenden"}
           </Button>
-          <p className="text-center text-xs text-[#F4F1EB]/55">
+          <p className="text-center text-base text-[#F4F1EB]/80">
             Bereits Mitglied?{" "}
             <Link
               href="/auth/sign-in"
               className="text-[#C8A24D] underline-offset-2 hover:underline"
             >
-              Zum Login
+              Jetzt anmelden
             </Link>
           </p>
         </div>

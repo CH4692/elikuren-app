@@ -58,18 +58,18 @@ function displayName(user: UserMenuUser) {
 }
 
 const memberOnlyLinks = [
-  { href: "/dashboard", label: "Mitglieder-Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Mein Chor", icon: LayoutDashboard },
   { href: "/profile", label: "Mein Profil", icon: UserRound },
   { href: "/library/scores", label: "Noten", icon: FileMusic },
-  { href: "/library/audio", label: "Audio", icon: Headphones },
+  { href: "/library/audio", label: "Stimme üben", icon: Headphones },
 ] as const;
 
 const adminLinks = [
   { href: "/admin", label: "Admin-Dashboard", icon: Shield },
-  { href: "/dashboard", label: "Mitglieder-Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Mein Chor", icon: LayoutDashboard },
   { href: "/profile", label: "Mein Profil", icon: UserRound },
   { href: "/library/scores", label: "Noten", icon: FileMusic },
-  { href: "/library/audio", label: "Audio", icon: Headphones },
+  { href: "/library/audio", label: "Stimme üben", icon: Headphones },
 ] as const;
 
 export function UserMenu({
@@ -94,9 +94,13 @@ export function UserMenu({
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-foreground">{name}</p>
+            <p className="truncate text-sm font-medium text-foreground">
+              {name}
+            </p>
             {user.email ? (
-              <p className="truncate text-xs text-foreground/60">{user.email}</p>
+              <p className="truncate text-xs text-foreground/60">
+                {user.email}
+              </p>
             ) : null}
           </div>
         </div>
@@ -158,10 +162,7 @@ export function UserMenu({
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {links.map(({ href, label, icon: Icon }) => (
-          <DropdownMenuItem
-            key={href}
-            onClick={() => router.push(href)}
-          >
+          <DropdownMenuItem key={href} onClick={() => router.push(href)}>
             <Icon className="size-4" />
             {label}
           </DropdownMenuItem>

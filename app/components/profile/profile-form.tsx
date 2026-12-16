@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,16 +66,13 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
 
-  const updateField = useCallback(
-    (field: keyof FormValues, value: string) => {
-      setValues((prev) => ({ ...prev, [field]: value }));
-    },
-    [],
-  );
+  const updateField = useCallback((field: keyof FormValues, value: string) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+  }, []);
 
   return (
     <form
-      className="space-y-5"
+      className="space-y-5 [&_input]:h-12 [&_input]:text-base [&_label]:mb-1 [&_label]:text-base"
       onSubmit={async (event) => {
         event.preventDefault();
         setSaving(true);
@@ -107,17 +104,34 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
           toast.success("Profil gespeichert");
           const from = searchParams.get("from");
           router.push(from && from.startsWith("/") ? from : "/dashboard");
+        } catch {
+          toast.error(
+            "Speichern fehlgeschlagen. Bitte prüfe deine Verbindung und versuche es erneut.",
+          );
         } finally {
           setSaving(false);
         }
       }}
     >
+      <div className="rounded-xl bg-[#f7f4ee] p-4">
+        <p>
+          Meine Stimmgruppe ·{" "}
+          <strong>{user.voice || "Noch nicht eingetragen"}</strong>
+        </p>
+        <Link
+          className="inline-flex min-h-11 items-center underline"
+          href="/contact"
+        >
+          Stimmgruppe beim Chor ändern lassen
+        </Link>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="firstname">Vorname</Label>
           <Input
             id="firstname"
             name="firstname"
+            autoComplete="given-name"
             value={values.firstname}
             onChange={(e) => updateField("firstname", e.target.value)}
           />
@@ -127,6 +141,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
           <Input
             id="lastname"
             name="lastname"
+            autoComplete="family-name"
             value={values.lastname}
             onChange={(e) => updateField("lastname", e.target.value)}
           />
@@ -137,6 +152,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
         <Input
           id="email"
           name="email"
+          autoComplete="email"
           type="email"
           value={values.email}
           onChange={(e) => updateField("email", e.target.value)}
@@ -147,71 +163,77 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
         <Input
           id="phone"
           name="phone"
+          autoComplete="tel"
+          type="tel"
           value={values.phone}
           onChange={(e) => updateField("phone", e.target.value)}
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
-        <div>
-          <Label htmlFor="street">Straße</Label>
-          <Input
-            id="street"
-            name="street"
-            value={values.street}
-            onChange={(e) => updateField("street", e.target.value)}
-          />
+      <details className="space-y-4">
+        <summary className="cursor-pointer py-3 font-medium">
+          Adresse und Geburtstag
+        </summary>
+        <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
+          <div>
+            <Label htmlFor="street">Straße</Label>
+            <Input
+              id="street"
+              name="street"
+              value={values.street}
+              onChange={(e) => updateField("street", e.target.value)}
+            />
+          </div>
+          <div>
+            <Label htmlFor="house_number">Nr.</Label>
+            <Input
+              id="house_number"
+              name="house_number"
+              value={values.house_number}
+              onChange={(e) => updateField("house_number", e.target.value)}
+            />
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
+          <div>
+            <Label htmlFor="postal_code">PLZ</Label>
+            <Input
+              id="postal_code"
+              name="postal_code"
+              autoComplete="postal-code"
+              value={values.postal_code}
+              onChange={(e) => updateField("postal_code", e.target.value)}
+            />
+          </div>
+          <div>
+            <Label htmlFor="location">Ort</Label>
+            <Input
+              id="location"
+              name="location"
+              autoComplete="address-level2"
+              value={values.location}
+              onChange={(e) => updateField("location", e.target.value)}
+            />
+          </div>
         </div>
         <div>
-          <Label htmlFor="house_number">Nr.</Label>
+          <Label htmlFor="birthday">Geburtstag</Label>
           <Input
-            id="house_number"
-            name="house_number"
-            value={values.house_number}
-            onChange={(e) => updateField("house_number", e.target.value)}
+            id="birthday"
+            name="birthday"
+            autoComplete="bday"
+            type="date"
+            value={values.birthday}
+            onChange={(e) => updateField("birthday", e.target.value)}
           />
         </div>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
-        <div>
-          <Label htmlFor="postal_code">PLZ</Label>
-          <Input
-            id="postal_code"
-            name="postal_code"
-            value={values.postal_code}
-            onChange={(e) => updateField("postal_code", e.target.value)}
-          />
-        </div>
-        <div>
-          <Label htmlFor="location">Ort</Label>
-          <Input
-            id="location"
-            name="location"
-            value={values.location}
-            onChange={(e) => updateField("location", e.target.value)}
-          />
-        </div>
-      </div>
-      <div>
-        <Label htmlFor="birthday">Geburtstag</Label>
-        <Input
-          id="birthday"
-          name="birthday"
-          type="date"
-          value={values.birthday}
-          onChange={(e) => updateField("birthday", e.target.value)}
-        />
-      </div>
-      {user.voice ? (
-        <div className="text-sm text-[#5c574e]">
-          Stimmgruppe: <span className="text-[#1f1f23]">{user.voice}</span>
-        </div>
-      ) : null}
-      <div className="flex items-center gap-2 text-sm text-[#5c574e]">
-        <span>Rolle:</span>
-        <Badge variant="default">{user.role}</Badge>
-      </div>
+      </details>
       <div className="flex flex-wrap gap-3 pt-2">
-        <Button type="submit" size="lg" disabled={saving || !dirty}>
+        <Button
+          type="submit"
+          size="xl"
+          className="min-h-12"
+          disabled={saving || !dirty}
+        >
           {saving ? "Speichert…" : "Profil speichern"}
         </Button>
       </div>

@@ -1,6 +1,11 @@
+import { recordingPart } from "@/lib/voice-options";
 import { prisma } from "@/lib/db";
 import { canAccessScopedFile, normalizeVoiceLabel } from "@/lib/files";
-import type { AudioType, Role, VoiceGroup } from "@/lib/generated/prisma/client";
+import type {
+  AudioType,
+  Role,
+  VoiceGroup,
+} from "@/lib/generated/prisma/client";
 import { hasPermission } from "@/lib/permissions";
 
 function canSeeLibraryEntry(input: {
@@ -31,9 +36,7 @@ export async function listLibraryScores(input: {
   const sheets = await prisma.sheetFile.findMany({
     where: {
       storedFile: { uploadStatus: "READY", deletedAt: null },
-      ...(hasPermission(input.role, "PIECE_MANAGE")
-        ? {}
-        : { isVisible: true }),
+      ...(hasPermission(input.role, "PIECE_MANAGE") ? {} : { isVisible: true }),
       ...(input.q
         ? {
             OR: [
@@ -92,9 +95,7 @@ export async function listLibraryAudio(input: {
   const audios = await prisma.audioFile.findMany({
     where: {
       storedFile: { uploadStatus: "READY", deletedAt: null },
-      ...(hasPermission(input.role, "PIECE_MANAGE")
-        ? {}
-        : { isVisible: true }),
+      ...(hasPermission(input.role, "PIECE_MANAGE") ? {} : { isVisible: true }),
       ...(input.section === "concerts"
         ? { audioType: "CONCERT_RECORDING" as const }
         : input.section === "practice"
@@ -116,7 +117,9 @@ export async function listLibraryAudio(input: {
     },
     include: {
       storedFile: true,
-      concert: { select: { id: true, title: true, slug: true, isCurrent: true } },
+      concert: {
+        select: { id: true, title: true, slug: true, isCurrent: true },
+      },
     },
     orderBy: [{ title: "asc" }, { createdAt: "desc" }],
   });
@@ -133,7 +136,10 @@ export async function listLibraryAudio(input: {
     )
     .filter((audio) => {
       if (!input.myVoiceOnly || !myVoice) return true;
-      return audio.voiceGroup === myVoice || audio.voiceGroup == null;
+      const part = recordingPart(audio.audioType, audio.voiceGroup);
+      return part
+        ? part === myVoice
+        : audio.voiceGroup === myVoice || audio.voiceGroup == null;
     })
     .map((audio) => ({
       id: audio.id,
@@ -142,7 +148,9 @@ export async function listLibraryAudio(input: {
       audio_type: audio.audioType,
       voice_group: audio.voiceGroup,
       access_scope: audio.accessScope,
-      is_my_voice: myVoice != null && audio.voiceGroup === myVoice,
+      is_my_voice:
+        myVoice != null &&
+        recordingPart(audio.audioType, audio.voiceGroup) === myVoice,
       stored_file_id: audio.storedFileId,
       original_name: audio.storedFile.originalName,
       mime_type: audio.storedFile.mimeType,

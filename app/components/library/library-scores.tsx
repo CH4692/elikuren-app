@@ -4,7 +4,6 @@ import { FileMusic } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { ActiveConcertCard } from "@/components/app/active-concert-card";
 import { EmptyState } from "@/components/app/empty-state";
 import { PdfPreview } from "@/components/library/pdf-preview";
 import { Badge } from "@/components/ui/badge";
@@ -48,10 +47,10 @@ type CurrentConcert = {
 };
 
 const selectClass =
-  "flex h-10 rounded-xl border border-[#ebe4d8] bg-white px-3 py-2 text-sm text-[#1f1f23]";
+  "flex h-12 max-w-full rounded-xl border border-[#ebe4d8] bg-white px-3 py-2 text-base text-[#1f1f23]";
 
 const tabClass = (active: boolean) =>
-  `rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+  `min-h-11 rounded-xl px-3.5 py-1.5 text-base font-medium transition ${
     active
       ? "bg-[#1f1f23] text-white"
       : "border border-[#ebe4d8] bg-white text-[#5c574e] hover:border-[#d9d2c4] hover:text-[#1f1f23]"
@@ -62,6 +61,7 @@ export function LibraryScores() {
   const [items, setItems] = useState<ScoreItem[]>([]);
   const [concert, setConcert] = useState<CurrentConcert | null>(null);
   const [concertLoading, setConcertLoading] = useState(true);
+  const [catalogFailed, setCatalogFailed] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [q, setQ] = useState("");
   const [ensemble, setEnsemble] = useState("");
@@ -78,9 +78,11 @@ export function LibraryScores() {
         if (!res.ok) throw new Error("load failed");
         const data = (await res.json()) as { concert: CurrentConcert | null };
         setConcert(data.concert);
+        if (!data.concert?.items.length) setTab("catalog");
       } catch {
         toast.error("Aktuelles Konzert konnte nicht geladen werden");
         setConcert(null);
+        setTab("catalog");
       } finally {
         setConcertLoading(false);
       }
@@ -89,7 +91,9 @@ export function LibraryScores() {
 
   useEffect(() => {
     if (tab !== "catalog") return;
+    let cancelled = false;
     void (async () => {
+      setCatalogFailed(false);
       setCatalogLoading(true);
       try {
         const params = new URLSearchParams();
@@ -99,13 +103,16 @@ export function LibraryScores() {
         const res = await fetch(`/api/library/scores${qs ? `?${qs}` : ""}`);
         if (!res.ok) throw new Error("load failed");
         const data = (await res.json()) as { items: ScoreItem[] };
-        setItems(data.items);
+        if (!cancelled) setItems(data.items);
       } catch {
-        toast.error("Noten konnten nicht geladen werden");
+        if (!cancelled) setCatalogFailed(true);
       } finally {
-        setCatalogLoading(false);
+        if (!cancelled) setCatalogLoading(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [tab, q, ensemble]);
 
   const programItems = useMemo(() => {
@@ -129,13 +136,12 @@ export function LibraryScores() {
   }, [concert?.items, ensemble, q]);
 
   return (
-    <div className="space-y-8">
-      <ActiveConcertCard concert={concert} loading={concertLoading} />
-
+    <div className="[overflow-wrap:anywhere]">
       <section className="space-y-5">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
+            aria-pressed={tab === "current"}
             className={tabClass(tab === "current")}
             onClick={() => setTab("current")}
           >
@@ -143,10 +149,11 @@ export function LibraryScores() {
           </button>
           <button
             type="button"
+            aria-pressed={tab === "catalog"}
             className={tabClass(tab === "catalog")}
             onClick={() => setTab("catalog")}
           >
-            Katalog
+            Alle Noten
           </button>
         </div>
 
@@ -166,12 +173,28 @@ export function LibraryScores() {
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Suche Titel oder Komponist"
-            className="max-w-sm border-[#ebe4d8] bg-white"
+            placeholder="Titel oder Komponist suchen"
+            type="search"
+            className="h-12 max-w-sm text-base placeholder:text-[#655f56] border-[#bdb4a4] bg-white"
             aria-label="Suche"
           />
         </div>
 
+        {(q || ensemble) && (
+          <Button
+            variant="outline"
+            size="xl"
+            onClick={() => {
+              setQ("");
+              setEnsemble("");
+            }}
+          >
+            Suche zurücksetzen
+          </Button>
+        )}
+        {tab === "current" && concert && (
+          <h2 className="text-xl font-semibold">{concert.title}</h2>
+        )}
         {tab === "current" ? (
           concertLoading ? (
             <div className="space-y-2">
@@ -183,7 +206,7 @@ export function LibraryScores() {
             <EmptyState
               icon={FileMusic}
               title="Kein Programm verfügbar"
-              description="Wechsle zum Katalog, um alle veröffentlichten Noten zu durchsuchen."
+              description="Tippe auf „Alle Noten“, um alle veröffentlichten Noten zu durchsuchen."
             />
           ) : programItems.length === 0 ? (
             <EmptyState
@@ -218,7 +241,8 @@ export function LibraryScores() {
                   <div className="flex items-center gap-2">
                     {item.sheet_file ? (
                       <Button
-                        size="sm"
+                        size="xl"
+                        className="min-h-11"
                         onClick={() =>
                           setPreview({
                             fileId: item.sheet_file!.stored_file_id,
@@ -226,10 +250,10 @@ export function LibraryScores() {
                           })
                         }
                       >
-                        Vorschau
+                        Noten öffnen
                       </Button>
                     ) : (
-                      <Badge variant="warning">Keine Note</Badge>
+                      <Badge variant="warning">Noch keine Noten</Badge>
                     )}
                   </div>
                 </li>
@@ -242,13 +266,20 @@ export function LibraryScores() {
               <Skeleton key={i} className="h-16 w-full rounded-xl" />
             ))}
           </div>
+        ) : catalogFailed ? (
+          <p role="alert">
+            Die Noten konnten nicht geladen werden.{" "}
+            <a className="underline" href="/library/scores">
+              Erneut versuchen
+            </a>
+          </p>
         ) : items.length === 0 ? (
           <EmptyState
             icon={FileMusic}
-            title="Keine Noten"
+            title="Noch keine Notenn"
             description={
               ensemble || q.trim()
-                ? "Keine Noten für diese Filter."
+                ? "Noch keine Notenn für diese Filter."
                 : "Es sind noch keine Noten veröffentlicht."
             }
           />
@@ -262,16 +293,14 @@ export function LibraryScores() {
                 <div>
                   <p className="font-medium text-[#1f1f23]">{item.title}</p>
                   <p className="text-sm text-[#5c574e]">
-                    {[
-                      item.composer || null,
-                      besetzungLabel(item.voice_group),
-                    ]
+                    {[item.composer || null, besetzungLabel(item.voice_group)]
                       .filter(Boolean)
                       .join(" · ") || item.original_name}
                   </p>
                 </div>
                 <Button
-                  size="sm"
+                  size="xl"
+                  className="min-h-11"
                   onClick={() =>
                     setPreview({
                       fileId: item.stored_file_id,
@@ -279,7 +308,7 @@ export function LibraryScores() {
                     })
                   }
                 >
-                  Vorschau
+                  Noten öffnen
                 </Button>
               </li>
             ))}
@@ -288,6 +317,7 @@ export function LibraryScores() {
       </section>
 
       <PdfPreview
+        key={preview?.fileId}
         open={Boolean(preview)}
         fileId={preview?.fileId ?? ""}
         title={preview?.title ?? ""}

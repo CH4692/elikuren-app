@@ -7,7 +7,7 @@ export default function LibraryScoresPage() {
     <MemberShell>
       <MemberPageIntro
         title="Noten"
-        description="Noten des aktuellen Konzertprogramms und Gesamtkatalog durchsuchen."
+        description="Wähle ein Stück und tippe auf „Noten öffnen“."
       />
       <LibraryScores />
     </MemberShell>

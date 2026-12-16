@@ -9,11 +9,11 @@ const MESSAGES: Record<string, { title: string; body: string }> = {
   },
   Configuration: {
     title: "Anmeldung fehlgeschlagen",
-    body: "Die Anmeldung ist serverseitig nicht konfiguriert. Für Preview/Production müssen AUTH_SECRET, AUTH_URL, RESEND_API_KEY und EMAIL_FROM in Vercel gesetzt sein (Environment: Preview + Production).",
+    body: "Die Anmeldung ist gerade nicht möglich. Bitte versuche es später erneut.",
   },
   Verification: {
     title: "Anmeldung fehlgeschlagen",
-    body: "Der Magic Link ist ungültig oder abgelaufen.",
+    body: "Dein Anmeldelink ist ungültig oder abgelaufen.",
   },
 };
 
@@ -25,23 +25,19 @@ export default async function AuthErrorPage({
   const params = await searchParams;
   const mapped = params.error ? MESSAGES[params.error] : undefined;
   const title = mapped?.title ?? "Anmeldung fehlgeschlagen";
-  const message =
-    mapped?.body ??
-    (params.error
-      ? `Fehler: ${params.error}`
-      : "Der Magic Link ist ungültig oder abgelaufen.");
+  const message = mapped?.body ?? "Bitte versuche die Anmeldung erneut.";
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 pb-12 pt-28 font-sans dark:bg-black">
       <div className="w-full max-w-md rounded-2xl border border-[#C8A24D]/40 bg-[#1F1F23] p-8 text-[#F4F1EB] shadow-xl">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-3 text-sm text-[#F4F1EB]/75">{message}</p>
-        <div className="mt-6 flex flex-col gap-2 text-sm">
+        <p className="mt-3 text-base text-[#F4F1EB]/75">{message}</p>
+        <div className="mt-6 flex flex-col gap-2 text-base">
           <Link
             href="/auth/sign-in"
             className="text-[#C8A24D] underline-offset-4 hover:underline"
           >
-            Zurück zum Login
+            Neuen Anmeldelink anfordern
           </Link>
           <Link
             href="/auth/sign-up"

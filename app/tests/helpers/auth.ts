@@ -20,7 +20,10 @@ async function loginWithCredentials(
   });
 
   // Prefer role locators — avoids strict-mode hits when hydration duplicates nodes briefly.
-  await form.getByRole("textbox", { name: /e-?mail/i }).first().fill(email);
+  await form
+    .getByRole("textbox", { name: /e-?mail/i })
+    .first()
+    .fill(email);
   await form.locator('input[name="password"]').first().fill(password);
   await Promise.all([
     page.waitForURL(/\/(dashboard|profile|admin)/, { timeout: 30_000 }),
@@ -75,7 +78,9 @@ export async function findPendingRequestId(
   request: APIRequestContext,
   email: string,
 ) {
-  const res = await request.get("/api/admin/membership-requests?status=pending");
+  const res = await request.get(
+    "/api/admin/membership-requests?status=pending",
+  );
   expect(res.ok()).toBeTruthy();
   const body = (await res.json()) as {
     items: Array<{ id: string; email: string }>;
@@ -116,9 +121,9 @@ export async function requestMagicLink(page: Page, email: string) {
   await page.goto("/auth/sign-in", { waitUntil: "domcontentloaded" });
   const form = page
     .locator("form")
-    .filter({ has: page.getByRole("button", { name: "Login-Link senden" }) });
+    .filter({ has: page.getByRole("button", { name: "Anmeldelink senden" }) });
   await form.locator('input[name="email"]').fill(email);
-  await form.getByRole("button", { name: "Login-Link senden" }).click();
+  await form.getByRole("button", { name: "Anmeldelink senden" }).click();
 }
 
 export async function expectPendingApprovalMessage(page: Page) {
