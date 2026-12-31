@@ -5,29 +5,27 @@ async function gotoContact(page: Page) {
   await expect(
     page.getByRole("heading", { name: "Schreib uns!" }),
   ).toBeVisible();
-  // Ensure client handlers are ready, then disable native HTML5 checks.
+  const form = page.getByRole("main").locator("form");
   await expect(
-    page.getByRole("button", { name: "Nachricht senden" }),
+    form.getByRole("button", { name: "Nachricht senden" }),
   ).toBeVisible();
-  await page.locator("form").evaluate((form) => {
-    (form as HTMLFormElement).noValidate = true;
-  });
-  await expect(page.locator("form")).toHaveJSProperty("noValidate", true);
+  await expect(form).toHaveJSProperty("noValidate", true);
+  return form;
 }
 
 test("contact page shows form", async ({ page }) => {
-  await gotoContact(page);
+  const form = await gotoContact(page);
   await expect(page.getByText("Kontakt").first()).toBeVisible();
-  await expect(page.locator("#firstName")).toBeVisible();
-  await expect(page.locator("#lastName")).toBeVisible();
-  await expect(page.locator("#email")).toBeVisible();
-  await expect(page.locator("#subject")).toBeVisible();
-  await expect(page.locator("#message")).toBeVisible();
+  await expect(form.locator("#firstName")).toBeVisible();
+  await expect(form.locator("#lastName")).toBeVisible();
+  await expect(form.locator("#email")).toBeVisible();
+  await expect(form.locator("#subject")).toBeVisible();
+  await expect(form.locator("#message")).toBeVisible();
 });
 
 test("contact form validates required fields", async ({ page }) => {
-  await gotoContact(page);
-  await page.getByRole("button", { name: "Nachricht senden" }).click();
+  const form = await gotoContact(page);
+  await form.getByRole("button", { name: "Nachricht senden" }).click();
   await expect(page.getByText("Bitte Vornamen eingeben.")).toBeVisible();
   await expect(page.getByText("Bitte Nachnamen eingeben.")).toBeVisible();
   await expect(page.getByText("Bitte E-Mail eingeben.")).toBeVisible();
@@ -36,14 +34,14 @@ test("contact form validates required fields", async ({ page }) => {
 });
 
 test("contact form validates email format", async ({ page }) => {
-  await gotoContact(page);
-  await page.locator("#firstName").fill("Ada");
-  await page.locator("#lastName").fill("Lovelace");
+  const form = await gotoContact(page);
+  await form.locator("#firstName").fill("Ada");
+  await form.locator("#lastName").fill("Lovelace");
   // Fails app regex (needs a dot in the domain); novalidate bypasses HTML5.
-  await page.locator("#email").fill("ada@example");
-  await page.locator("#subject").fill("Probe");
-  await page.locator("#message").fill("Hallo");
-  await page.getByRole("button", { name: "Nachricht senden" }).click();
+  await form.locator("#email").fill("ada@example");
+  await form.locator("#subject").fill("Probe");
+  await form.locator("#message").fill("Hallo");
+  await form.getByRole("button", { name: "Nachricht senden" }).click();
   await expect(
     page.getByText("Bitte eine gültige E-Mail-Adresse eingeben."),
   ).toBeVisible();
@@ -58,14 +56,14 @@ test("contact form success with mocked API", async ({ page }) => {
     });
   });
 
-  await gotoContact(page);
-  await page.locator("#firstName").fill("Ada");
-  await page.locator("#lastName").fill("Lovelace");
-  await page.locator("#email").fill("ada@example.com");
-  await page.locator("#subject").fill("Probe");
-  await page.locator("#message").fill("Hallo vom Test");
-  await page.getByRole("button", { name: "Nachricht senden" }).click();
-  await expect(page.getByText("Erfolgreich gesendet")).toBeVisible({
-    timeout: 10_000,
-  });
+  const form = await gotoContact(page);
+  await form.locator("#firstName").fill("Ada");
+  await form.locator("#lastName").fill("Lovelace");
+  await form.locator("#email").fill("ada@example.com");
+  await form.locator("#subject").fill("Probe");
+  await form.locator("#message").fill("Hallo vom Test");
+  await form.getByRole("button", { name: "Nachricht senden" }).click();
+  await expect(form.getByRole("status")).toHaveText(
+    "Deine Nachricht wurde erfolgreich gesendet.",
+  );
 });

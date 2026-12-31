@@ -8,6 +8,10 @@ test.describe("Concerts admin API multi-performance", () => {
   }) => {
     await loginAsAdmin(page);
     const suffix = Date.now();
+    // The API mirrors the next upcoming performance, or the last past one.
+    const year = new Date(suffix).getUTCFullYear() + 1;
+    const leipzig = `${year}-09-27T17:00`;
+    const wunstorf = `${year}-10-11T17:00`;
 
     const created = await page.request.post("/api/admin/concerts", {
       data: {
@@ -17,13 +21,13 @@ test.describe("Concerts admin API multi-performance", () => {
         programInfo: "Winterreise",
         performances: [
           {
-            startsAt: "2026-09-27T17:00",
+            startsAt: leipzig,
             location: "HMT Leipzig",
             address: "Grassistraße 8",
             label: "Leipzig",
           },
           {
-            startsAt: "2026-10-11T17:00",
+            startsAt: wunstorf,
             location: "St. Bonifatius Wunstorf",
             label: "Wunstorf",
           },
@@ -40,7 +44,11 @@ test.describe("Concerts admin API multi-performance", () => {
     };
     expect(concert.performance_count).toBe(2);
     expect(concert.performances).toHaveLength(2);
-    expect(concert.starts_at).toContain("2026-09-27");
+    expect(concert.performances.map((row) => row.starts_at)).toEqual([
+      leipzig,
+      wunstorf,
+    ]);
+    expect(concert.starts_at).toBe(leipzig);
     expect(concert.location).toMatch(/Leipzig/i);
 
     const publishNoTermin = await page.request.post("/api/admin/concerts", {
@@ -61,12 +69,12 @@ test.describe("Concerts admin API multi-performance", () => {
           websiteStatus: "PUBLISHED",
           performances: [
             {
-              startsAt: "2026-09-27T17:00",
+              startsAt: leipzig,
               location: "HMT Leipzig",
               label: "Leipzig",
             },
             {
-              startsAt: "2026-10-11T17:00",
+              startsAt: wunstorf,
               location: "St. Bonifatius Wunstorf",
               label: "Wunstorf",
             },

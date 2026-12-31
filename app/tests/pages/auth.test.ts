@@ -18,7 +18,9 @@ test("sign-up is membership request form", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Mitglied werden" }),
   ).toBeVisible();
-  await expect(page.getByText(/Vorstand schaltet dich frei/i)).toBeVisible();
+  await expect(
+    page.getByText(/Vorstand schaltet dich frei/i).filter({ visible: true }),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Anfrage absenden" }),
   ).toBeVisible();
