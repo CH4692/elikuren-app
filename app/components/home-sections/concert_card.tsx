@@ -1,4 +1,6 @@
 import { CalendarDays, Clock3, MapPin, Music4, Users } from "lucide-react";
+import Markdown from "react-markdown";
+import remarkBreaks from "remark-breaks";
 
 export type ConcertCardPerformance = {
   date: string;
@@ -111,11 +113,38 @@ export default function ConcertCard({
             {concert_details_info ? (
               <div className="flex items-start gap-3">
                 <Music4 className="mt-1 min-h-5 min-w-5 text-[#b68a2b]" />
-                <div>
+                <div className="min-w-0">
                   <p className="font-semibold">Programm</p>
-                  <p className="text-sm leading-6 text-[#173c34]/80">
-                    {concert_details_info}
-                  </p>
+                  <div className="space-y-3 text-sm leading-6 text-[#173c34]/80 [overflow-wrap:anywhere] [&_li]:list-item [&_ul]:list-outside [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-bold [&_em]:italic">
+                    <Markdown
+                      remarkPlugins={[remarkBreaks]}
+                      allowedElements={[
+                        "h2",
+                        "h3",
+                        "ul",
+                        "li",
+                        "p",
+                        "br",
+                        "strong",
+                        "em",
+                      ]}
+                      unwrapDisallowed
+                      components={{
+                        h2: ({ children }) => (
+                          <h2 className="pt-2 text-lg font-bold text-[#173c34]">
+                            {children}
+                          </h2>
+                        ),
+                        h3: ({ children }) => (
+                          <h3 className="pt-2 text-base font-semibold text-[#173c34]">
+                            {children}
+                          </h3>
+                        ),
+                      }}
+                    >
+                      {concert_details_info}
+                    </Markdown>
+                  </div>
                 </div>
               </div>
             ) : null}
