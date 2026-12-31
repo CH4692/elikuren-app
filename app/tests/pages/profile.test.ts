@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 
 import { loginAsAdmin, loginAsMember } from "../helpers/auth";
-import { getE2EMemberCredentials } from "../helpers/credentials";
 
 test.describe("Profil UI", () => {
   test("member can view and update profile fields", async ({ page }) => {
@@ -13,7 +12,9 @@ test.describe("Profil UI", () => {
     ).toHaveCount(0);
 
     const phone = `+49 ${Date.now().toString().slice(-8)}`;
-    await page.locator("#phone").fill(phone);
+    const phoneField = page.getByRole("textbox", { name: "Telefon", exact: true });
+    await expect(phoneField).toHaveCount(1);
+    await phoneField.fill(phone);
     await page.getByRole("button", { name: "Profil speichern" }).click();
     await expect(page.locator("[data-sonner-toast]").getByText("Profil gespeichert")).toBeVisible({
       timeout: 10_000,

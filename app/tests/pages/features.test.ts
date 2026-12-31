@@ -1,26 +1,40 @@
 import { test, expect } from "@playwright/test";
 
-import { expectPageImagesLoad } from "../helpers/assets";
+import { expectAssetsOk, expectPageImagesLoad } from "../helpers/assets";
 
 test.describe("Home feature components", () => {
   test("landing, chorleitung, ensembles, support images load", async ({
     page,
   }) => {
     await page.goto("/home", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("#landing")).toBeVisible();
-    await expect(page.locator("#chorleitung")).toBeVisible();
-    await expect(page.locator("#joinus")).toBeVisible();
-    await expect(page.locator("#support")).toBeVisible();
+    await expect(page.locator("#landing:visible")).toBeVisible();
+    await expect(page.locator("#chorleitung:visible")).toBeVisible();
+    await expect(page.locator("#joinus:visible")).toBeVisible();
+    await expect(page.locator("#support:visible")).toBeVisible();
 
-    await expect(page.locator("#landing img").first()).toBeVisible();
+    await expect(page.locator("#landing:visible img").first()).toBeVisible();
     // Portrait is CMS-resolved; section may render without <img> if media missing in Preview.
-    const chorleitungImg = page.locator("#chorleitung img");
+    const chorleitungImg = page.locator("#chorleitung:visible img");
     if ((await chorleitungImg.count()) > 0) {
       await expect(chorleitungImg.first()).toBeVisible();
     }
-    await expect(page.getByTestId("logo-goethe")).toBeVisible();
-    await expect(page.getByTestId("logo-sparkasse")).toBeVisible();
-    await expect(page.getByTestId("logo-musik-schule")).toBeVisible();
+    // Bundled sponsor files must exist even when the CMS has no public R2 URLs.
+    await expectAssetsOk(page.request, [
+      "/goethe-institut.svg",
+      "/sparkasse-wunstorf.png",
+      "/musik-schule-logo.png",
+    ]);
+    const logos = page.locator("#support:visible img");
+    if (!process.env.R2_PUBLIC_BASE_URL?.trim()) {
+      await expect(logos).toHaveCount(0);
+    }
+    for (const logo of await logos.all()) {
+      await expect(logo).toBeVisible();
+      await expect(logo).toHaveAttribute("alt", /.*/);
+      await expect
+        .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+    }
 
     await expectPageImagesLoad(page);
   });

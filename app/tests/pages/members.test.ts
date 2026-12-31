@@ -14,7 +14,7 @@ test.describe("Admin Mitglieder UI", () => {
     await expect(page.getByRole("heading", { name: /Mitglieder/i })).toBeVisible();
 
     const { email } = getE2EMemberCredentials();
-    await page.getByPlaceholder(/Name, E-Mail, Stimme/i).fill(email);
+    await page.getByPlaceholder(/Name, E-Mail, Stimme/i).filter({ visible: true }).fill(email);
     await page.getByRole("button", { name: "Suchen" }).click();
     await expect(page.getByText(email)).toBeVisible({ timeout: 10_000 });
   });
@@ -24,7 +24,7 @@ test.describe("Admin Mitglieder UI", () => {
     await page.goto("/admin/members", { waitUntil: "domcontentloaded" });
 
     const { email } = getE2EMemberCredentials();
-    await page.getByPlaceholder(/Name, E-Mail, Stimme/i).fill(email);
+    await page.getByPlaceholder(/Name, E-Mail, Stimme/i).filter({ visible: true }).fill(email);
     await page.getByRole("button", { name: "Suchen" }).click();
     await expect(page.getByText(email)).toBeVisible({ timeout: 10_000 });
 
@@ -50,7 +50,7 @@ test.describe("Admin Mitglieder UI", () => {
     await approveMemberRequest(page.request, email, "Bass");
 
     await page.goto("/admin/members", { waitUntil: "domcontentloaded" });
-    await page.getByPlaceholder(/Name, E-Mail, Stimme/i).fill(email);
+    await page.getByPlaceholder(/Name, E-Mail, Stimme/i).filter({ visible: true }).fill(email);
     await page.getByRole("button", { name: "Suchen" }).click();
     const row = page.locator("tr").filter({ hasText: email });
     await expect(row).toBeVisible({ timeout: 10_000 });

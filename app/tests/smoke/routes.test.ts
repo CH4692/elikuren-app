@@ -13,5 +13,5 @@ for (const route of PUBLIC_ROUTES) {
 test("root resolves to home content", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveURL(/\/home/);
-  await expect(page.locator("#landing")).toBeVisible();
+  await expect(page.locator("#landing:visible")).toBeVisible();
 });
